@@ -17,7 +17,14 @@ export async function runAgent(input: string) {
       "hwchase17/openai-tools-agent",
     );
 
-    const llm = new ChatOpenAI({ model: "gpt-4o-mini", temperature: 0 });
+    const llm = new ChatOpenAI({ 
+      model: "deepseek-chat", 
+      temperature: 0,
+      apiKey: process.env.DEEPSEEK_API_KEY,
+      configuration: {
+        baseURL: "https://api.deepseek.com",
+      }
+    });
 
     const agent = createToolCallingAgent({
       llm,

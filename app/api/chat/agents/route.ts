@@ -66,8 +66,12 @@ export async function POST(req: NextRequest) {
     // You can remove this or use a different tool instead.
     const tools = [new Calculator(), new SerpAPI()];
     const chat = new ChatOpenAI({
-      model: "gpt-4o-mini",
+      apiKey: process.env.DEEPSEEK_API_KEY,
+      model: "deepseek-chat",
       temperature: 0,
+      configuration: {
+        baseURL: "https://api.deepseek.com",
+      },
     });
 
     /**

@@ -68,8 +68,12 @@ export async function POST(req: NextRequest) {
     const returnIntermediateSteps = body.show_intermediate_steps;
 
     const chatModel = new ChatOpenAI({
-      model: "gpt-4o-mini",
+      apiKey: process.env.DEEPSEEK_API_KEY,
+      model: "deepseek-chat",
       temperature: 0.2,
+      configuration: {
+        baseURL: "https://api.deepseek.com",
+      },
     });
 
     const client = createClient(

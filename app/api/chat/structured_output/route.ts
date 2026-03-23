@@ -4,6 +4,7 @@ import { z } from "zod";
 
 import { ChatOpenAI } from "@langchain/openai";
 import { PromptTemplate } from "@langchain/core/prompts";
+import { JsonOutputParser } from "@langchain/core/output_parsers";
 
 export const runtime = "edge";
 
@@ -13,13 +14,20 @@ The field "entity" refers to the first mentioned entity in the input.
 
 Input:
 
-{input}`;
+{input}
+
+Please format your response as JSON with the following schema:
+tone: positive | negative | neutral
+entity: string
+word_count: number
+chat_response: string
+final_punctuation: string (optional)
+`;
 
 /**
- * This handler initializes and calls an OpenAI Functions powered
- * structured output chain. See the docs for more information:
- *
- * https://js.langchain.com/v0.2/docs/how_to/structured_output
+ * This handler initializes and calls a structured output chain using ZodOutputParser.
+ * Unlike withStructuredOutput which uses OpenAI Functions, this approach works with
+ * DeepSeek API and other compatible models.
  */
 export async function POST(req: NextRequest) {
   try {
@@ -28,12 +36,17 @@ export async function POST(req: NextRequest) {
     const currentMessageContent = messages[messages.length - 1].content;
 
     const prompt = PromptTemplate.fromTemplate(TEMPLATE);
+    
     /**
-     * Function calling is currently only supported with ChatOpenAI models
+     * Using ChatOpenAI with DeepSeek configuration
      */
     const model = new ChatOpenAI({
+      apiKey: process.env.DEEPSEEK_API_KEY,
       temperature: 0.8,
-      model: "gpt-4o-mini",
+      model: "deepseek-chat",
+      configuration: {
+        baseURL: "https://api.deepseek.com",
+      },
     });
 
     /**
@@ -55,19 +68,15 @@ export async function POST(req: NextRequest) {
       .describe("Should always be used to properly format output");
 
     /**
-     * Bind schema to the OpenAI model.
-     * Future invocations of the returned model will always match the schema.
-     *
-     * Under the hood, uses tool calling by default.
+     * Use ZodOutputParser to parse the model's JSON response
+     * This approach works with DeepSeek API without requiring function calling
      */
-    const functionCallingModel = model.withStructuredOutput(schema, {
-      name: "output_formatter",
-    });
+    const parser = new JsonOutputParser<z.infer<typeof schema>>();
 
     /**
-     * Returns a chain with the function calling model.
+     * Returns a chain with the model and parser.
      */
-    const chain = prompt.pipe(functionCallingModel);
+    const chain = prompt.pipe(model).pipe(parser);
 
     const result = await chain.invoke({
       input: currentMessageContent,

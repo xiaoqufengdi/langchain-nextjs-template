@@ -36,8 +36,12 @@ export async function executeTool(
     ]);
 
     const llm = new ChatOpenAI({
-      model: "gpt-4o-mini",
+      model: "deepseek-chat",
       temperature: 0,
+      apiKey: process.env.DEEPSEEK_API_KEY,
+      configuration: {
+        baseURL: "https://api.deepseek.com",
+      },
     });
 
     let chain: Runnable;

@@ -48,7 +48,12 @@ export async function POST(req: NextRequest) {
 
     const vectorstore = await SupabaseVectorStore.fromDocuments(
       splitDocuments,
-      new OpenAIEmbeddings(),
+      new OpenAIEmbeddings({
+        apiKey: process.env.DEEPSEEK_API_KEY,
+        configuration: {
+          baseURL: "https://api.deepseek.com",
+        },
+      }),
       {
         client,
         tableName: "documents",

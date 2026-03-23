@@ -42,10 +42,25 @@ export async function POST(req: NextRequest) {
      * See a full list of supported models at:
      * https://js.langchain.com/docs/modules/model_io/models/
      */
+    // const model = new ChatOpenAI({
+    //   temperature: 0.8,
+    //   model: "gpt-4o-mini",
+    // });
+
+      // TODO: 改成deepseek 模型
     const model = new ChatOpenAI({
-      temperature: 0.8,
-      model: "gpt-4o-mini",
+      apiKey: process.env.DEEPSEEK_API_KEY,
+      temperature: 0.2,
+      model: "deepseek-chat",
+      configuration: {
+        baseURL: "https://api.deepseek.com",
+      },
     });
+    // const model = new ChatDeepSeek({
+    //     apiKey: process.env.DEEPSEEK_API_KEY,
+    //     model: "deepseek-chat",
+    //     temperature: 0.8,
+    //   })
 
     /**
      * Chat models stream message chunks rather than bytes, so this
